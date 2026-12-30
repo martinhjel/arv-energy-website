@@ -5,24 +5,28 @@
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>NNC Concept | Arv Energy</title>
 <meta name="description" content="The Nordic Nuclear Construction concept — leveraging Norway's offshore expertise to pioneer modular nuclear assembly."/>
-<link rel="canonical" href="https://www.arv.energy/nnc.html"/>
+<link rel="canonical" href="https://arv.energy/nnc.html"/>
 <link rel="icon" href="assets/Symbol.svg" type="image/svg+xml"/>
 
 <!-- Open Graph -->
 <meta property="og:type" content="website"/>
-<meta property="og:url" content="https://www.arv.energy/nnc.html"/>
+<meta property="og:url" content="https://arv.energy/nnc.html"/>
 <meta property="og:title" content="NNC Concept | Arv Energy"/>
 <meta property="og:description" content="The Nordic Nuclear Construction concept — leveraging Norway's offshore expertise to pioneer modular nuclear assembly."/>
-<meta property="og:image" content="https://www.arv.energy/assets/hero-platform.png"/>
+<meta property="og:image" content="https://arv.energy/assets/og-image.jpg"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
 <!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image"/>
 <meta name="twitter:title" content="NNC Concept | Arv Energy"/>
 <meta name="twitter:description" content="The Nordic Nuclear Construction concept — leveraging Norway's offshore expertise to pioneer modular nuclear assembly."/>
-<meta name="twitter:image" content="https://www.arv.energy/assets/hero-platform.png"/>
+<meta name="twitter:image" content="https://arv.energy/assets/og-image.jpg"/>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script src="assets/basemap.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
 <link rel="stylesheet" href="assets/css/tailwind.css">
@@ -65,6 +69,7 @@
     .year-tick { font-size: 0.5rem; }
   }
 </style>
+<script defer src="assets/consent.js"></script>
 </head>
 <body class="bg-surface text-on-background font-body selection:bg-primary-container selection:text-white">
 
@@ -320,7 +325,7 @@
       <div class="text-[0.6rem] uppercase tracking-widest font-bold mb-2" style="color:#aec7f6;">Equinor · FID 2002 · Production 2007</div>
       <h3 class="text-2xl font-bold mb-4">Snøhvit LNG</h3>
       <p class="text-white/65 text-sm leading-relaxed mb-6">
-        Europe's first LNG export facility. The entire 24,000-tonne process plant was fabricated at yards in Spain and Haugesund, then barged to Melkøya in northern Norway in a single voyage — a landmark demonstration of modular megaproject delivery.
+        Europe's first LNG export facility. The entire 33,000-tonne process plant, including 24,000 tonnes of process equipment, was fabricated at yards in Spain and Haugesund, then barged to Melkøya in northern Norway in a single voyage — a landmark demonstration of modular megaproject delivery.
       </p>
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 border-t border-white/10 pt-6">
         <div>
@@ -343,7 +348,7 @@
       <div class="lg:col-span-2">
         <h3 class="text-xl font-bold mb-3">The common thread: yards, modules, vessels</h3>
         <p class="text-white/65 text-sm leading-relaxed">
-          Both projects share the same pattern: large steel structures fabricated in controlled conditions at Norwegian (and international) coastal yards, quality-inspected, loaded onto heavy-lift vessels, and moved to their final position. The crane capacity, deep-water quays, and skilled trade workforce are already in place at the yards, and so is the safety culture built on five decades of high-hazard offshore work.
+          All three projects share the same pattern: large steel structures fabricated in controlled conditions at Norwegian (and international) coastal yards, quality-inspected, loaded onto heavy-lift vessels, and moved to their final position. The crane capacity, deep-water quays, and skilled trade workforce are already in place at the yards, and so is the safety culture built on five decades of high-hazard offshore work.
         </p>
       </div>
       <div class="grid grid-cols-2 gap-3">
@@ -624,7 +629,7 @@
     </div>
   </div>
   <div class="w-full">
-    <img src="assets/barge-boat.png"
+    <img loading="lazy" src="assets/barge-boat.webp"
          alt="Heavy-lift barge transporting modules"
          class="w-full object-cover object-center"
          style="max-height:420px;"/>
@@ -642,6 +647,7 @@
     </div>
     <div class="flex flex-wrap justify-center gap-8 font-headline text-xs uppercase tracking-widest">
       <a class="text-slate-500 hover:text-primary-container underline-offset-4 hover:underline transition-opacity" href="privacy.html">Privacy Policy</a>
+      <button type="button" id="cookie-settings-btn" class="text-slate-500 hover:text-primary-container underline-offset-4 hover:underline transition-opacity uppercase tracking-widest bg-transparent border-none cursor-pointer">Cookie Settings</button>
       <a class="text-slate-500 hover:text-primary-container underline-offset-4 hover:underline transition-opacity" href="index.html#contact">Contact</a>
     </div>
   </div>
@@ -650,6 +656,9 @@
 <script>
 // ── Cost Reduction Chart ──────────────────────────────────────────
 (function () {
+  // Draw after the web font has loaded: Chart.js sizes the axis from the label
+  // width, so measuring with the fallback font clips the longest label.
+  function draw() {
   const ctx = document.getElementById('costChart').getContext('2d');
   new Chart(ctx, {
     type: 'bar',
@@ -675,7 +684,7 @@
             borderColor: 'rgba(220,38,38,0.6)', borderWidth: 1.5, borderDash: [6, 4],
           },
           capexLabel: {
-            type: 'label', xValue: 6800, yValue: 4.3,
+            type: 'label', xValue: 6000, yValue: 4.45, position: { x: 'start', y: 'end' }, xAdjust: 4,
             content: ['€6,000/kW threshold', 'for extensive nuclear', 'in European power mix'],
             color: 'rgba(220,38,38,0.8)',
             font: { size: 9, family: 'Space Grotesk', weight: '600' },
@@ -687,7 +696,7 @@
         x: {
           beginAtZero: true, max: 13500,
           grid: { color: 'rgba(0,0,0,0.05)' },
-          ticks: { callback: v => '€' + (v/1000).toFixed(0) + 'k', font: { family: 'Space Grotesk', size: 11 } },
+          ticks: { callback: v => v % 1000 ? '' : '€' + (v/1000) + 'k', font: { family: 'Space Grotesk', size: 11 } },
           border: { display: false }
         },
         y: {
@@ -698,6 +707,9 @@
       }
     }
   });
+  }
+  if (document.fonts && document.fonts.load) document.fonts.load('11px "Space Grotesk"').then(draw, draw);
+  else draw();
 })();
 
 // ── Economics of Scale ───────────────────────────────────────────
@@ -984,8 +996,8 @@
 
 // ── Yards Map ────────────────────────────────────────────────────
 (function () {
-  const map = L.map('yardsMap', { center:[62,14], zoom:4, zoomControl:false, scrollWheelZoom:false });
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_nolabels/{z}/{x}/{y}{r}.png', { subdomains:'abcd', maxZoom:19 }).addTo(map);
+  const map = L.map('yardsMap', { center:[62,14], zoom:4, maxZoom:7, zoomControl:false, scrollWheelZoom:false });
+  addBasemap(map, '50m');
 
   const offshoreStyle = { radius:7, fillColor:'#002147', color:'#fff', weight:1.5, opacity:1, fillOpacity:0.92 };
   const shipyardStyle = { radius:7, fillColor:'#4a80b4', color:'#fff', weight:1.5, opacity:1, fillOpacity:0.92 };
